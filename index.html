@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de ventas 3D</title>
+<meta name="claude:search" content="Calculadora para fijar el precio de piezas impresas en 3D y venderlas en Mercado Libre o Amazon México. Escribes gramos, horas y extras y ves el costo real (PLA, luz, desgaste, fallas, empaque) y la ganancia neta después de comisiones, cargos fijos, envío y retenciones. Hay pestañas que se deslizan entre los dos marketplaces y una comparación de precios. Es amarilla y negra, al estilo de un taller.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--y:#ffd21e;--k:#111;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--mut:light-dark(#5b5b5b,#a9a9a9);--card:light-dark(#f6f6f4,#1a1a1a);--line:light-dark(#e3e3df,#2c2c2c);--good:light-dark(#0a7d3c,#3ccf7a);--bad:light-dark(#c4251c,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--y);color:var(--k)}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+header p{margin:6px 0 0;max-width:60ch}
+.logo{font-family:"Space Grotesk";font-weight:700;background:var(--k);color:var(--y);padding:6px 12px;border-radius:6px;font-size:15px}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+@media(max-width:900px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+section h2{font-size:22px;margin:22px 0 10px}
+section h2:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input,select{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);font-weight:400}
+button{min-height:44px;border-radius:8px;border:1.5px solid var(--k);background:var(--bg);padding:8px 14px;cursor:pointer;font-weight:600}
+:root[data-theme=dark] button,:root:not([data-theme=light]) button{border-color:var(--line)}
+button.on,button.pri{background:var(--y);color:var(--k);border-color:var(--y)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-size:14px;min-height:40px;padding:6px 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 70px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.row button{padding:0;font-size:20px;line-height:1}
+.irow{display:grid;grid-template-columns:30px minmax(0,1fr) 68px 68px 62px 36px;gap:6px;align-items:center;margin-bottom:8px}
+.irow button{padding:0;font-size:20px;line-height:1}
+.irow input:not([type=checkbox]){padding:8px}
+.irow input[type=checkbox]{width:22px;min-height:22px;accent-color:#111;justify-self:center}
+.irow .pu{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.irow.off{opacity:.55}
+@media(max-width:520px){.irow{grid-template-columns:36px minmax(0,1fr) 70px 62px 60px 36px;gap:6px}}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{flex-direction:row;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;min-height:44px;color:var(--ink);font-weight:500;cursor:pointer}
+.chk input{width:20px;min-height:20px;accent-color:#111}
+.chk label:has(input:checked){border-color:var(--y);background:color-mix(in srgb,var(--y) 22%,transparent)}
+.cost{background:var(--k);color:#fff;border-radius:14px;padding:20px}
+.cost .big{font-size:clamp(36px,5vw,52px);color:var(--y)}
+.bars{margin-top:14px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;background:var(--y);border-radius:3px}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:8px;margin:22px 0 12px;position:sticky;top:0;background:var(--bg);padding-block:8px;z-index:2}
+.tabs button{flex:1}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:16px}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.panel{border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border-radius:10px;padding:12px}
+.kpi b{display:block;font-family:"Space Grotesk";font-size:28px;line-height:1.1}
+.kpi small{color:var(--mut);font-size:13px}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-bottom:0;padding-top:10px}
+.cmp{display:grid;gap:4px;margin-top:10px}
+.cmp .r{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.cmp .b{display:grid;gap:3px}
+.cmp .b div{height:12px;border-radius:3px;display:flex;align-items:center;font-size:12px;padding-left:6px;white-space:nowrap;color:#111}
+.ml{background:var(--y)}.az{background:#8ac4ff}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:6px}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.win{background:var(--y);color:var(--k);border-radius:12px;padding:16px;margin-top:14px}
+.win b{font-family:"Space Grotesk";font-size:22px}
+details{border-top:1.5px solid var(--line);margin-top:22px;padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+footer{color:var(--mut);font-size:13px}
+a{color:inherit}
+@media(prefers-reduced-motion:no-preference){.slides{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div><h1>¿A cuánto lo vendo?</h1><p>Costo real de cada pieza y lo que te queda limpio en Mercado Libre o Amazon México.</p></div>
+<span class="logo">TR LAB</span>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section>
+<h2>La pieza</h2>
+<div class="grid">
+<label>Gramos (con soporte)<input id="g" type="number" inputmode="decimal" value="18" min="0"></label>
+<label>Horas de impresión<input id="h" type="number" inputmode="decimal" value="2" min="0" step="0.25"></label>
+<label>Piezas por venta<input id="u" type="number" inputmode="numeric" value="1" min="1"><span class="hint">Kit de 2 o 3 = sube a 2 o 3</span></label>
+</div>
+<div class="chips" style="margin-top:12px" id="filas"></div>
+
+<h2>Material e impresora</h2>
+<div class="grid">
+<label>Filamento<select id="fil"></select></label>
+<label>Precio por kg (MXN)<input id="kg" type="number" inputmode="decimal" value="246"></label>
+<label>Impresora<select id="imp"></select></label>
+<label>Tarifa de luz CFE<select id="luz"></select></label>
+<label>$ por kWh<input id="kwh" type="number" inputmode="decimal" step="0.1"></label>
+<label>Fallas y purgas %<input id="fal" type="number" inputmode="decimal" value="8"></label>
+</div>
+
+<h2>Tu tiempo</h2>
+<div class="grid">
+<label>Minutos de trabajo<input id="min" type="number" inputmode="numeric" value="10"><span class="hint">Quitar soporte, lijar, empacar</span></label>
+<label>Tu hora vale (MXN)<input id="mo" type="number" inputmode="decimal" value="60"></label>
+</div>
+
+<h2>Mis insumos de envío</h2>
+<p class="hint" style="margin:0 0 10px">Pon lo que pagaste y para cuántos envíos te alcanza. Ejemplo: cinta de $45 que rinde 60 envíos = $0.75 por envío. Palomea los que lleva esta pieza. Se guardan aunque cierres la app.</p>
+<div id="ins"></div>
+<button id="addi" type="button">Agregar insumo</button>
+<p class="hint" id="insTot" style="margin:8px 0 0"></p>
+
+<h2>Otros costos</h2>
+<div class="chips" id="pres"></div>
+<div id="extras" style="margin-top:12px"></div>
+<button id="addx" type="button">Agregar costo</button>
+
+<details>
+<summary>Tarifas de los marketplaces (editables)</summary>
+<p class="hint">Valores de referencia revisados el 14 dic 2026 con fuentes de terceros. Confírmalos en el simulador de tu cuenta: cambian por categoría y reputación.</p>
+<h3 style="font-size:18px;margin:14px 0 8px">Mercado Libre</h3>
+<div class="grid">
+<label>Comisión Clásica %<input id="mlc" type="number" value="15" step="0.5"></label>
+<label>Comisión Premium %<input id="mlp" type="number" value="19.5" step="0.5"></label>
+<label>Cargo fijo menor a $99<input id="mf1" type="number" value="25"></label>
+<label>Cargo fijo $99 a $149<input id="mf2" type="number" value="30"></label>
+<label>Cargo fijo $149 a $299<input id="mf3" type="number" value="37"></label>
+<label>Envío que pagas desde $299<input id="mle" type="number" value="90"></label>
+</div>
+<h3 style="font-size:18px;margin:14px 0 8px">Amazon</h3>
+<div class="grid">
+<label>Comisión mínima por pieza<input id="amn" type="number" value="8"></label>
+<label>Tarifa FBA pieza chica<input id="afba" type="number" value="45"></label>
+<label>Envío si lo mandas tú<input id="afbm" type="number" value="95"></label>
+<label>Plan Profesional al mes<input id="apro" type="number" value="696"><span class="hint">$600 + IVA</span></label>
+<label>Ventas al mes<input id="avm" type="number" value="30"><span class="hint">Para repartir el plan</span></label>
+<label>Plan Individual por venta<input id="aind" type="number" value="15"></label>
+</div>
+<h3 style="font-size:18px;margin:14px 0 8px">Impuestos (retenciones a plataformas)</h3>
+<div class="grid">
+<label>Situación fiscal<select id="rfc"><option value="si">Con RFC</option><option value="no">Sin RFC</option></select></label>
+<label>Retención IVA %<input id="riva" type="number" step="0.5"></label>
+<label>Retención ISR %<input id="risr" type="number" step="0.5"></label>
+</div>
+<p class="hint">Se calculan sobre el precio sin IVA. Links oficiales: <a href="https://www.mercadolibre.com.mx/ayuda/costos-de-vender_870">costos de vender en Mercado Libre</a> · <a href="https://sell.amazon.com.mx/precios">precios de Amazon México</a>.</p>
+<button id="reset" type="button" style="margin-top:12px">Volver a valores de fábrica</button>
+</details>
+</section>
+
+<section>
+<div class="cost">
+<div style="font-size:14px;opacity:.8">Te cuesta hacer cada venta</div>
+<div class="big" id="ct">$0</div>
+<div class="bars" id="cb"></div>
+</div>
+
+<div class="tabs" role="tablist">
+<button id="t0" class="on" role="tab" type="button">Mercado Libre</button>
+<button id="t1" role="tab" type="button">Amazon</button>
+<button id="t2" role="tab" type="button">Comparar</button>
+</div>
+
+<div class="slides" id="sl">
+<div class="slide"><div class="panel">
+<div class="grid">
+<label>Precio de venta<input id="pml" type="number" inputmode="decimal" value="149"></label>
+<label>Publicación<select id="mlt"><option value="c">Clásica</option><option value="p">Premium</option></select></label>
+</div>
+<div class="chips" style="margin-top:10px" data-for="pml"></div>
+<div class="kpis" id="kml"></div>
+<table id="dml"></table>
+</div></div>
+
+<div class="slide"><div class="panel">
+<div class="grid">
+<label>Precio de venta<input id="paz" type="number" inputmode="decimal" value="149"></label>
+<label>Categoría<select id="cat"></select></label>
+<label>Logística<select id="log"><option value="fbm">Envías tú</option><option value="fba">FBA (Amazon envía)</option></select></label>
+<label>Plan<select id="plan"><option value="ind">Individual</option><option value="pro">Profesional</option></select></label>
+</div>
+<div class="chips" style="margin-top:10px" data-for="paz"></div>
+<div class="kpis" id="kaz"></div>
+<table id="daz"></table>
+</div></div>
+
+<div class="slide"><div class="panel">
+<label style="max-width:220px">Margen que quieres %<input id="meta" type="number" value="35"></label>
+<div id="sug"></div>
+<h3 style="font-size:18px;margin:18px 0 0">Ganancia neta por precio</h3>
+<div class="leg"><span style="--c:var(--y)">Mercado Libre</span><span style="--c:#8ac4ff">Amazon</span></div>
+<div class="cmp" id="cmp"></div>
+</div></div>
+</div>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">Tus datos se guardan solo en este navegador. Las tarifas son de referencia, no oficiales.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const m=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('es-MX',{maximumFractionDigits:2,minimumFractionDigits:Math.abs(n)<100?2:0});
+const FIL=[['PLA',246],['PLA Silk',320],['PETG',260],['TPU',420],['ABS/ASA',300]];
+const IMP=[['Bambu A1 mini',75,2],['Bambu A1',100,2.5],['Bambu P1S',120,3],['Bambu X1C',130,4]];
+const LUZ=[['Mi recibo · tarifa 01 intermedio',1.55],['Excedente',3.9],['Intermedio',1.4],['Básico',1.1],['DAC (alto consumo)',6.6],['Otra',null]];
+const INS0=[{n:'Cinta de embalaje',c:45,r:60,u:1},{n:'Bolsas celofán (paquete)',c:150,r:100,u:1},{n:'Bolsas de burbuja (paquete)',c:100,r:25,u:1},{n:'Cajas chicas (paquete)',c:200,r:25,u:0},{n:'Etiquetas de envío (rollo)',c:500,r:500,u:1},{n:'Stickers TR LAB',c:150,r:100,u:1},{n:'Tarjetas de gracias',c:100,r:100,u:0},{n:'Cinta doble cara',c:60,r:12,u:0}];
+const PRE=[['Imán neodimio',3],['Cinta doble cara 3M',5],['Inserto M3',1.5],['Tornillo',1],['Argolla llavero',2],['Pintura',4]];
+const CAT=[['Hogar y cocina',15],['Juguetes (8% hasta $300)',-1],['Electrónicos y accesorios',10],['Oficina y papelería',15],['Otros',15]];
+const FILAS=[['Llavero',8,0.75],['Soporte de celular',35,2.5],['Gancho',12,1],['Figura chica',25,2.5],['Repisa',120,7]];
+const PRECIOS=[99,129,149,199,249,299];
+const opt=(a,f)=>a.map((x,i)=>`<option value="${i}">${f(x)}</option>`).join('');
+$('fil').innerHTML=opt(FIL,x=>x[0]);
+$('imp').innerHTML=opt(IMP,x=>`${x[0]} · ${x[1]} W`);
+$('luz').innerHTML=opt(LUZ,x=>x[1]?`${x[0]} · $${x[1]}`:x[0]);
+$('cat').innerHTML=opt(CAT,x=>x[0]);
+$('imp').value=0;
+$('pres').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">+ ${p[0]}</button>`).join('');
+$('filas').innerHTML='<span class="hint" style="align-self:center">Ejemplos:</span>'+FILAS.map((f,i)=>`<button type="button" data-f="${i}">${f[0]}</button>`).join('');
+document.querySelectorAll('[data-for]').forEach(c=>c.innerHTML=PRECIOS.map(p=>`<button type="button" data-v="${p}">$${p}</button>`).join(''));
+
+let extras=[];
+const IDS=['g','h','u','fil','kg','imp','luz','kwh','fal','min','mo','mlc','mlp','mf1','mf2','mf3','mle','amn','afba','afbm','apro','avm','aind','rfc','riva','risr','pml','mlt','paz','cat','log','plan','meta'];
+const KEY='trlab-calc-v2';
+const defaults={};IDS.forEach(i=>defaults[i]=$(i).value);
+const setRfc=()=>{const s=$('rfc').value==='si';$('riva').value=s?8:16;$('risr').value=s?2.5:20};
+setRfc();defaults.riva=$('riva').value;defaults.risr=$('risr').value;
+$('kwh').value=LUZ[0][1];defaults.kwh=$('kwh').value;
+
+const KI='trlab-insumos-v1';let ins=INS0.map(x=>({...x}));
+try{const a=JSON.parse(localStorage.getItem(KI));if(Array.isArray(a))ins=a}catch(_){}
+function save(){try{const s={x:extras};IDS.forEach(i=>s[i]=$(i).value);localStorage.setItem(KEY,JSON.stringify(s));localStorage.setItem(KI,JSON.stringify(ins))}catch(_){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(!s)return;IDS.forEach(i=>{if(s[i]!=null)$(i).value=s[i]});if(Array.isArray(s.x))extras=s.x}catch(_){}}
+if(!extras.length)extras=[];
+load();
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawExtras(){
+ $('extras').innerHTML=extras.length?`<div class="row hint"><span>Concepto</span><span>$ c/u</span><span>Cant.</span><span></span></div>`+extras.map((x,i)=>`<div class="row"><input data-i="${i}" data-k="n" value="${esc(x.n)}" aria-label="Concepto"><input data-i="${i}" data-k="c" type="number" inputmode="decimal" value="${x.c}" aria-label="Costo"><input data-i="${i}" data-k="q" type="number" inputmode="numeric" value="${x.q}" aria-label="Cantidad"><button type="button" data-del="${i}" aria-label="Quitar">×</button></div>`).join(''):'<p class="hint">Imanes, adhesivos, tornillos… lo que lleve cada venta.</p>';
+}
+drawExtras();
+const pu=x=>(+x.r>0?(+x.c||0)/(+x.r):0);
+function drawIns(){
+ $('ins').innerHTML=`<div class="irow hint"><span>Usar</span><span>Insumo</span><span>Pagaste $</span><span>Rinde</span><span>Por envío</span><span></span></div>`+ins.map((x,i)=>`<div class="irow${x.u?'':' off'}"><input type="checkbox" data-ii="${i}" data-k="u" ${x.u?'checked':''} aria-label="Usar en esta pieza"><input data-ii="${i}" data-k="n" value="${esc(x.n)}" aria-label="Insumo"><input data-ii="${i}" data-k="c" type="number" inputmode="decimal" min="0" value="${x.c}" aria-label="Lo que pagaste"><input data-ii="${i}" data-k="r" type="number" inputmode="numeric" min="1" value="${x.r}" aria-label="Envíos que rinde"><span class="pu" id="pu${i}">${m(pu(x))}</span><button type="button" data-deli="${i}" aria-label="Quitar">×</button></div>`).join('');
+}
+drawIns();
+
+const v=id=>parseFloat($(id).value)||0;
+
+function costo(){
+ const u=Math.max(1,Math.round(v('u'))),imp=IMP[+$('imp').value];
+ const fal=1+v('fal')/100;
+ const pla=v('g')/1000*v('kg')*fal*u;
+ const luz=imp[1]/1000*v('h')*v('kwh')*fal*u;
+ const des=imp[2]*v('h')*fal*u;
+ const mo=v('min')/60*v('mo');
+ const emp=ins.reduce((s,x)=>s+(x.u?pu(x):0),0);
+ const ext=extras.reduce((s,x)=>s+(+x.c||0)*(+x.q||0),0);
+ const parts=[['Filamento',pla],['Luz',luz],['Desgaste impresora',des],['Tu tiempo',mo],['Insumos de envío',emp],['Otros costos',ext]];
+ return {parts,total:parts.reduce((s,p)=>s+p[1],0)};
+}
+function ret(p){const b=p/1.16;return [b*v('riva')/100,b*v('risr')/100]}
+function ml(p,c){
+ const com=p*(($('mlt').value==='p'?v('mlp'):v('mlc'))/100);
+ const fijo=p<99?v('mf1'):p<149?v('mf2'):p<299?v('mf3'):0;
+ const env=p>=299?v('mle'):0;
+ const [ri,rs]=ret(p);
+ const rows=[['Comisión '+($('mlt').value==='p'?'Premium':'Clásica'),com],['Cargo fijo por venta',fijo],['Envío gratis que pagas',env],['Retención IVA',ri],['Retención ISR',rs],['Costo de producción',c]];
+ return out(p,rows);
+}
+function az(p,c){
+ const ci=+$('cat').value;let pct=CAT[ci][1];if(pct<0)pct=p<=300?8:15;
+ const com=Math.max(p*pct/100,v('amn'));
+ const lg=$('log').value==='fba'?v('afba'):v('afbm');
+ const plan=$('plan').value==='pro'?v('apro')/Math.max(1,v('avm')):v('aind');
+ const [ri,rs]=ret(p);
+ const rows=[[`Comisión por referencia ${pct}%`,com],[$('log').value==='fba'?'Tarifa FBA':'Envío que pagas',lg],[$('plan').value==='pro'?'Plan Profesional repartido':'Plan Individual',plan],['Retención IVA',ri],['Retención ISR',rs],['Costo de producción',c]];
+ return out(p,rows);
+}
+function out(p,rows){const g=rows.reduce((s,r)=>s+r[1],0);const n=p-g;return {p,rows,n,mg:p?n/p:0}}
+function sugerido(f,c){const t=v('meta')/100;for(let p=20;p<=3000;p++){const r=f(p,c);if(r.mg>=t)return Math.ceil((p+1)/10)*10-1}return null}
+
+function kpis(id,r,c){
+ const cls=r.n>=0?'pos':'neg';
+ $(id).innerHTML=`<div class="kpi"><small>Te queda limpio</small><b class="${cls}">${m(r.n)}</b></div><div class="kpi"><small>Margen</small><b class="${cls}">${Math.round(r.mg*100)}%</b></div><div class="kpi"><small>Por cada $1 de costo</small><b>${c?m(r.n/c):'-'}</b></div>`;
+}
+function tabla(id,r){$(id).innerHTML=r.rows.map(x=>`<tr><td>${x[0]}</td><td>-${m(x[1])}</td></tr>`).join('')+`<tr class="tot"><td>Ganancia neta de ${m(r.p)}</td><td class="${r.n>=0?'pos':'neg'}">${m(r.n)}</td></tr>`}
+
+function calc(){
+ const c=costo();
+ $('ct').textContent=m(c.total);
+ const mx=Math.max(...c.parts.map(p=>p[1]),0.01);
+ $('cb').innerHTML=c.parts.map(p=>`<div class="bar"><span>${p[0]}</span><i style="width:${p[1]/mx*100}%"></i><span>${m(p[1])}</span></div>`).join('');
+ const a=ml(v('pml'),c.total),b=az(v('paz'),c.total);
+ kpis('kml',a,c.total);tabla('dml',a);kpis('kaz',b,c.total);tabla('daz',b);
+ const sm=sugerido(ml,c.total),sa=sugerido(az,c.total);
+ const pts=[99,129,149,179,199,249,299,349];
+ const rs=pts.map(p=>[p,ml(p,c.total).n,az(p,c.total).n]);
+ const best=rs.reduce((b,r)=>Math.max(r[1],r[2])>Math.max(b[1],b[2])?r:b,rs[0]);
+ const ganaML=best[1]>=best[2];
+ const mxn=Math.max(...rs.flatMap(r=>[Math.abs(r[1]),Math.abs(r[2])]),1);
+ $('sug').innerHTML=`<div class="kpis"><div class="kpi"><small>Precio sugerido en Mercado Libre</small><b>${sm?m(sm):'-'}</b></div><div class="kpi"><small>Precio sugerido en Amazon</small><b>${sa?m(sa):'-'}</b></div></div><div class="win">Entre $99 y $349, lo que más deja es <b>${ganaML?'Mercado Libre':'Amazon'} a ${m(best[0])}</b>: ${m(Math.max(best[1],best[2]))} limpios por venta. Ojo: en Mercado Libre, de $299 para arriba tú pagas el envío.</div>`;
+ const w=n=>Math.max(2,Math.abs(n)/mxn*100);
+ $('cmp').innerHTML=rs.map(r=>`<div class="r"><span>$${r[0]}</span><div class="b"><div class="ml" style="width:${w(r[1])}%;${r[1]<0?'background:var(--bad);color:#fff':''}">${m(r[1])}</div><div class="az" style="width:${w(r[2])}%;${r[2]<0?'background:var(--bad);color:#fff':''}">${m(r[2])}</div></div></div>`).join('');
+ ins.forEach((x,i)=>{const e=$('pu'+i);if(e)e.textContent=m(pu(x))});
+ $('insTot').textContent=`Insumos palomeados: ${m(ins.reduce((s,x)=>s+(x.u?pu(x):0),0))} por envío.`;
+ save();
+}
+
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.ii!=null){const x=ins[+t.dataset.ii],k=t.dataset.k;x[k]=k==='n'?t.value:k==='u'?(t.checked?1:0):(parseFloat(t.value)||0);if(k==='u')t.closest('.irow').classList.toggle('off',!t.checked)}
+ if(t.dataset.i!=null){const x=extras[+t.dataset.i];x[t.dataset.k]=t.dataset.k==='n'?t.value:(parseFloat(t.value)||0)}
+ if(t.id==='fil')$('kg').value=FIL[+t.value][1];
+ if(t.id==='luz'&&LUZ[+t.value][1])$('kwh').value=LUZ[+t.value][1];
+ if(t.id==='rfc')setRfc();
+ calc();
+});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox')calc()});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.p!=null){const p=PRE[+t.dataset.p];extras.push({n:p[0],c:p[1],q:1});drawExtras();calc()}
+ else if(t.dataset.deli!=null){ins.splice(+t.dataset.deli,1);drawIns();calc()}
+ else if(t.id==='addi'){ins.push({n:'Nuevo insumo',c:0,r:1,u:1});drawIns();calc();$('ins').querySelector('.irow:last-child input[data-k=n]').select()}
+ else if(t.dataset.del!=null){extras.splice(+t.dataset.del,1);drawExtras();calc()}
+ else if(t.dataset.f!=null){const f=FILAS[+t.dataset.f];$('g').value=f[1];$('h').value=f[2];calc()}
+ else if(t.dataset.v!=null){$(t.parentElement.dataset.for).value=t.dataset.v;calc()}
+ else if(t.id==='addx'){extras.push({n:'Nuevo costo',c:0,q:1});drawExtras();calc();$('extras').querySelector('.row:last-child input').select()}
+ else if(t.id==='reset'){IDS.forEach(i=>$(i).value=defaults[i]);extras=[];drawExtras();calc()}
+});
+
+const sl=$('sl'),tb=[0,1,2].map(i=>$('t'+i));
+const go=i=>{sl.scrollTo({left:sl.clientWidth*i+16*i})};
+tb.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+const mark=()=>{const i=Math.round(sl.scrollLeft/(sl.clientWidth+16));tb.forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)})};
+sl.addEventListener('scroll',mark,{passive:true});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;const i=tb.findIndex(b=>b.classList.contains('on'));if(e.key==='ArrowRight')go(Math.min(2,i+1));if(e.key==='ArrowLeft')go(Math.max(0,i-1))});
+
+calc();
+}
+</script>
+</body>
+</html>
