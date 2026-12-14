@@ -9,7 +9,7 @@ Calculadora para ponerle precio a piezas impresas en 3D y ver cuánto te queda l
 
 ## Cómo usarla
 
-**En línea:** https://daviilegends.github.io/calculadora-ventas-3d/
+**En línea:** https://daviilegends.github.io/MLventas/ (si activas GitHub Pages)
 
 **Descargada (funciona sin internet):**
 1. Botón verde **Code → Download ZIP** y descomprime.
@@ -18,7 +18,7 @@ Calculadora para ponerle precio a piezas impresas en 3D y ver cuánto te queda l
 **Como app de escritorio (Windows):** crea un acceso directo con este destino (cambia la ruta a donde la guardaste):
 
 ```
-"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file:///C:/RUTA/calculadora-ventas-3d/index.html"
+"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --app="file:///C:/RUTA/MLventas/index.html"
 ```
 
 y en Propiedades → Cambiar icono elige `calculadora.ico`.
